@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>别喊停 · 设计方向探索 · 3 方向并排</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #0a0a0a;
+  color: #eee;
+  font-family: "Noto Serif SC", "PingFang SC", serif;
+  min-height: 100vh;
+}
+.master-header {
+  padding: 64px 64px 40px;
+  border-bottom: 1px solid #333;
+  background: linear-gradient(180deg, #1a1a1a, #0a0a0a);
+}
+.eyebrow {
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px; color: #ffd60a;
+  letter-spacing: 0.4em;
+  margin-bottom: 16px;
+}
+.master-header h1 {
+  font-weight: 900; font-size: 80px;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.master-header h1 b { color: #ffd60a; }
+.subtitle {
+  font-size: 18px; color: #999;
+  max-width: 720px; margin-top: 16px; line-height: 1.7;
+}
+.diagnose {
+  margin-top: 48px;
+  padding: 24px;
+  background: rgba(255,107,107,0.06);
+  border-left: 4px solid #ff6b6b;
+  max-width: 880px;
+}
+.diagnose h3 { font-weight: 700; font-size: 16px; color: #ff6b6b; margin-bottom: 12px; letter-spacing: 0.1em; }
+.diagnose ul { list-style: none; }
+.diagnose li { padding: 8px 0; font-size: 15px; line-height: 1.6; color: #ddd; border-bottom: 1px dashed #333; }
+.diagnose li b { color: #ffd60a; }
+.diagnose li:last-child { border: 0; }
+
+.directions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 48px;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+.card {
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform .2s, border-color .2s;
+}
+.card:hover { transform: translateY(-4px); border-color: #ffd60a; }
+.card-hero {
+  height: 280px;
+  position: relative;
+  overflow: hidden;
+}
+.card-hero iframe {
+  width: 1500px;
+  height: 1500px;
+  border: 0;
+  transform: scale(0.27);
+  transform-origin: top left;
+  position: absolute;
+  pointer-events: none;
+}
+.card-body { padding: 28px; flex: 1; display: flex; flex-direction: column; }
+.card-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px; letter-spacing: 0.2em;
+  margin-bottom: 12px;
+}
+.card-tag-a { background: #d62828; color: #ffc933; }
+.card-tag-b { background: #1a1a1a; color: #f4ecd8; border: 1px solid #f4ecd8; }
+.card-tag-c { background: transparent; color: #ff2a6d; border: 1px solid #ff2a6d; }
+.card h2 { font-size: 38px; font-weight: 900; margin-bottom: 4px; letter-spacing: 0.05em; }
+.card .en { font-family: "Press Start 2P", monospace; font-size: 10px; color: #888; letter-spacing: 0.2em; margin-bottom: 16px; }
+.card p { color: #bbb; font-size: 14px; line-height: 1.65; margin-bottom: 16px; }
+.card .palette { display: flex; gap: 4px; margin-bottom: 20px; }
+.card .palette .sw { width: 32px; height: 18px; border-radius: 2px; }
+.card .features { font-size: 13px; color: #999; }
+.card .features li { padding: 4px 0; }
+.card .features li::before { content: '◢ '; color: #ffd60a; }
+.card .open {
+  margin-top: auto;
+  padding: 14px;
+  text-align: center;
+  background: #ffd60a;
+  color: #000;
+  font-weight: 900;
+  text-decoration: none;
+  font-size: 16px;
+  letter-spacing: 0.15em;
+  border-radius: 4px;
+}
+.card .open:hover { background: #fff; }
+
+.next-actions {
+  padding: 48px 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  border-top: 1px solid #333;
+}
+.next-actions h3 {
+  font-size: 24px; font-weight: 700; margin-bottom: 16px; letter-spacing: 0.1em;
+}
+.next-actions ol {
+  list-style: decimal inside;
+  font-size: 16px; line-height: 1.9; color: #bbb;
+}
+.next-actions ol li b { color: #ffd60a; }
+</style>
+</head>
+<body>
+
+<header class="master-header">
+  <div class="eyebrow">DESIGN EXPLORATION · BIEHANTING</div>
+  <h1>设计方向 · <b>3 选 1</b></h1>
+  <p class="subtitle">
+    把 4 个 frame（splash / teaching / challenge / death）的视觉从「程序员画 UI」拉到「天津街边骗局应有的样子」。
+    下面 3 个方向跨越 3 个流派——你挑一个深化，或者告诉我「A 的配色 + C 的玻璃感」这种 mix and match。
+  </p>
+
+  <div class="diagnose">
+    <h3>当前实现的问题（自己 audit）</h3>
+    <ul>
+      <li><b>字体</b> · sans-serif 系统默认 → 没有性格、与"天津"绝缘</li>
+      <li><b>配色</b> · 黑底 + 绿/红 label → 是 SaaS Dashboard 美学，AI slop</li>
+      <li><b>排版</b> · 文字一行行居中堆叠 → 没有层级和构图</li>
+      <li><b>按钮</b> · 圆角灰卡片 → 通用得不能再通用，看不出题材</li>
+      <li><b>识别度</b> · 把 sprite 换成任何主题，UI 完全不用改 → 这是底层问题</li>
+    </ul>
+  </div>
+</header>
+
+<div class="directions">
+  <div class="card">
+    <div class="card-hero"><iframe src="A-arcade-marquee.html"></iframe></div>
+    <div class="card-body">
+      <span class="card-tag card-tag-a">DIRECTION A</span>
+      <h2 style="color:#ffc933">灯泡街招</h2>
+      <div class="en">ARCADE MARQUEE</div>
+      <p>
+        80 年代街机厅大门口的<b style="color:#ffc933">灯泡边框</b> + 港台街招油墨海报 + 摊位手写灯牌。
+        大红大黄黑、灯泡描点的边框、印刷错位的字、章戳级的标签。
+        市井、喧闹、土味——和"天津骗局"题材最直接咬合。
+      </p>
+      <div class="palette">
+        <div class="sw" style="background:#d62828"></div>
+        <div class="sw" style="background:#ffc933"></div>
+        <div class="sw" style="background:#1a0808"></div>
+        <div class="sw" style="background:#fdf6c0"></div>
+        <div class="sw" style="background:#2a8c4e"></div>
+      </div>
+      <ul class="features">
+        <li>章戳 + 灯泡边框 = 强烈识别签名</li>
+        <li>红黄高饱和 = sprite 跳出感最强</li>
+        <li>语调最"市井"</li>
+      </ul>
+      <a href="A-arcade-marquee.html" class="open">打开 A · ARCADE MARQUEE →</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hero"><iframe src="B-tianjin-tabloid.html"></iframe></div>
+    <div class="card-body">
+      <span class="card-tag card-tag-b">DIRECTION B</span>
+      <h2 style="color:#f4ecd8">天津小报</h2>
+      <div class="en">TIANJIN TABLOID</div>
+      <p>
+        90 年代<b style="color:#b22222">天津市井小报</b>的版面美学：报头日期、章戳印记、宋黑双体对位、墨色微晕。
+        教学帧 = 人物专访、死亡复盘 = 号外·翻车现场笔录。
+        编辑设计的克制 + 章戳的痞气——比 A 安静、比 C 立体。
+      </p>
+      <div class="palette">
+        <div class="sw" style="background:#f4ecd8"></div>
+        <div class="sw" style="background:#1a1a1a"></div>
+        <div class="sw" style="background:#b22222"></div>
+        <div class="sw" style="background:#e8dcb8"></div>
+        <div class="sw" style="background:#f3c623"></div>
+      </div>
+      <ul class="features">
+        <li>报刊版式 = 信息密度天然 OK</li>
+        <li>米黄底色与所有 sprite 都和谐</li>
+        <li>语调最"老成"</li>
+      </ul>
+      <a href="B-tianjin-tabloid.html" class="open">打开 B · TIANJIN TABLOID →</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hero"><iframe src="C-neon-stall.html"></iframe></div>
+    <div class="card-body">
+      <span class="card-tag card-tag-c">DIRECTION C</span>
+      <h2 style="color:#ff2a6d">雨夜烟摊</h2>
+      <div class="en">LATE-NIGHT NEON STALL</div>
+      <p>
+        王家卫《重庆森林》雨夜街灯 + Cyberpunk Edgerunners 霓虹 + 80s 港式赌摊。
+        放进<b style="color:#ff2a6d">深夜两点的天津小巷</b>——湿漉漉的转盘反光、霓虹粉招牌、玻璃挡风反射、暧昧的危险感。
+        不是吆喝着骗你，是温柔地引你下水。
+      </p>
+      <div class="palette">
+        <div class="sw" style="background:#0a0816"></div>
+        <div class="sw" style="background:#ff2a6d"></div>
+        <div class="sw" style="background:#05d9e8"></div>
+        <div class="sw" style="background:#ffa033"></div>
+        <div class="sw" style="background:#c061ff"></div>
+      </div>
+      <ul class="features">
+        <li>霓虹 glow + CRT scanline = 沉浸感最强</li>
+        <li>暗底需 sprite outline 防止糊（已加 drop-shadow）</li>
+        <li>语调最"成年人/危险"</li>
+      </ul>
+      <a href="C-neon-stall.html" class="open">打开 C · NEON STALL →</a>
+    </div>
+  </div>
+</div>
+
+<section class="next-actions">
+  <h3>选完之后我做什么</h3>
+  <ol>
+    <li>你 pick 一个（或一组 mix），告诉我「A」/「B」/「C」/「A 的配色 + B 的章戳」</li>
+    <li>我把 CSS / 字体 / 排版语言<b>真的落进 Canvas 渲染代码</b>（src/frames.ts 里那些 drawCenteredText / drawRoundedRect 全部按方向重写）</li>
+    <li>动效层：A 加按钮 jitter + 灯泡呼吸；B 加章戳盖章动画 + 翻页过场；C 加 neon flicker + 雨水流动</li>
+    <li>Phase 2 加：BGM 主题曲匹配方向（A 港式街招 BGM / B 报刊打字机 / C 雨夜萨克斯）</li>
+  </ol>
+</section>
+
+</body>
+</html>

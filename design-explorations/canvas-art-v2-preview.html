@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>纯 Canvas v2 · Among Us 级精心设计</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0a0303;
+  color: #fdf6c0;
+  font-family: "PingFang SC", sans-serif;
+  padding: 40px;
+}
+h1 { font-size: 26px; color: #ffc933; margin-bottom: 24px; }
+h2 { font-size: 18px; color: #ffc933; margin: 32px 0 16px; }
+.preview-row {
+  display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start;
+}
+.box {
+  background: #1a0808;
+  border: 2px solid #ffc933;
+  padding: 20px;
+}
+.box .label {
+  color: #ffc933; font-size: 13px; letter-spacing: 0.15em;
+  margin-top: 12px; text-align: center;
+}
+canvas { display: block; }
+.notes {
+  background: rgba(255,201,51,0.06);
+  border-left: 3px solid #ffc933;
+  padding: 16px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.notes b { color: #ffc933; }
+</style>
+</head>
+<body>
+<h1>📐 纯 Canvas v2 · 1 角色 + 1 场景 sanity check</h1>
+
+<div class="notes">
+<b>设计哲学</b>：Among Us 的克制 + 街招的厚描边 + 电影夜景的层次。<br>
+每个角色都是<b>精心设计的极简形象</b>——egg 身体 + 渐变光影 + 标志性头饰 + 投影。<br>
+<b>不试图画"细节"，让简洁看起来 intentional</b>。
+</div>
+
+<h2>大爷 · 单角色（不同尺寸）</h2>
+<div class="preview-row">
+  <div class="box"><canvas id="d1" width="160" height="160"></canvas><div class="label">按钮尺寸 · 160px</div></div>
+  <div class="box"><canvas id="d2" width="240" height="240"></canvas><div class="label">教学帧尺寸 · 240px</div></div>
+  <div class="box"><canvas id="d3" width="320" height="320"></canvas><div class="label">大图尺寸 · 320px</div></div>
+</div>
+
+<h2>场景 + 大爷站在场景里</h2>
+<div class="preview-row">
+  <div class="box" style="padding:0;border:none"><canvas id="scene1" width="375" height="600"></canvas><div class="label" style="padding:12px">街边夜景 · 375x600</div></div>
+</div>
+
+<script>
+// ─── Palette ───
+const C = {
+  // 大爷 specific
+  dayuyeBodyTop: '#3b526e',
+  dayuyeBodyBot: '#1f2a3a',
+  hatTop: '#5a4030',
+  hatBot: '#2e2014',
+  hatFurTop: '#6e4a35',
+  hatFurBot: '#3a2418',
+  scarfMain: '#a8a8b0',
+  scarfShadow: '#6a6a72',
+  skinTop: '#f4d4a0',
+  skinBot: '#d4b07a',
+  goldTooth: '#ffd700',
+  stubble: '#3a2a1a',
+  ink: '#0a0408',
+  // 场景
+  bgSkyTop: '#0a0815',
+  bgSkyBot: '#1a1024',
+  bgWallTop: '#3a2820',
+  bgWallBot: '#1a1208',
+  bgFloor: '#0e0a06',
+  lampColor: '#ffd060',
+  lampGlow: 'rgba(255,200,90,0.18)',
+};
+
+// ─── Helpers ───
+function gradFill(ctx, x, y, w, h, topColor, botColor) {
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, topColor);
+  g.addColorStop(1, botColor);
+  ctx.fillStyle = g;
+}
+function dot(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+
+// ─── 大爷 ───
+function drawDayuye(ctx, cx, cy, size) {
+  const u = size / 100;
+  const lw = Math.max(2, 3 * u);
+
+  // 投影 (ground shadow)
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 47 * u, 26 * u, 5 * u, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 身体（egg 形，藏蓝棉袄，带渐变）
+  ctx.beginPath();
+  ctx.moveTo(cx - 28 * u, cy + 5 * u);
+  ctx.bezierCurveTo(
+    cx - 32 * u, cy + 30 * u,
+    cx - 26 * u, cy + 46 * u,
+    cx, cy + 46 * u
+  );
+  ctx.bezierCurveTo(
+    cx + 26 * u, cy + 46 * u,
+    cx + 32 * u, cy + 30 * u,
+    cx + 28 * u, cy + 5 * u
+  );
+  ctx.closePath();
+  gradFill(ctx, cx, cy + 5 * u, 0, 41 * u, C.dayuyeBodyTop, C.dayuyeBodyBot);
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = lw;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // 身体高光（顶部）
+  ctx.beginPath();
+  ctx.ellipse(cx - 8 * u, cy + 12 * u, 8 * u, 3 * u, -0.3, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fill();
+
+  // 灰围巾（在身体顶 + 头之间）
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 6 * u, 28 * u, 7 * u, 0, 0, Math.PI * 2);
+  ctx.fillStyle = C.scarfMain;
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = lw - 0.5;
+  ctx.stroke();
+  // 围巾末梢
+  ctx.beginPath();
+  ctx.moveTo(cx - 6 * u, cy + 8 * u);
+  ctx.lineTo(cx - 12 * u, cy + 28 * u);
+  ctx.lineTo(cx - 18 * u, cy + 26 * u);
+  ctx.lineTo(cx - 12 * u, cy + 7 * u);
+  ctx.closePath();
+  ctx.fillStyle = C.scarfShadow;
+  ctx.fill();
+  ctx.stroke();
+
+  // 头（圆胖脸 + 渐变）
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 15 * u, 23 * u, 22 * u, 0, 0, Math.PI * 2);
+  gradFill(ctx, cx, cy - 37 * u, 0, 44 * u, C.skinTop, C.skinBot);
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = lw;
+  ctx.stroke();
+
+  // 脸颊红晕（朴素一抹）
+  ctx.beginPath();
+  ctx.ellipse(cx - 16 * u, cy - 8 * u, 5 * u, 3 * u, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(220,120,80,0.35)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + 16 * u, cy - 8 * u, 5 * u, 3 * u, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 雷锋帽 - 耳护（先画，被帽顶盖一部分）
+  ctx.beginPath();
+  ctx.moveTo(cx - 22 * u, cy - 20 * u);
+  ctx.bezierCurveTo(
+    cx - 32 * u, cy - 22 * u,
+    cx - 32 * u, cy - 4 * u,
+    cx - 26 * u, cy + 2 * u
+  );
+  ctx.lineTo(cx - 22 * u, cy - 4 * u);
+  ctx.closePath();
+  gradFill(ctx, cx - 28 * u, cy - 22 * u, 0, 26 * u, C.hatFurTop, C.hatFurBot);
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = lw;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx + 22 * u, cy - 20 * u);
+  ctx.bezierCurveTo(
+    cx + 32 * u, cy - 22 * u,
+    cx + 32 * u, cy - 4 * u,
+    cx + 26 * u, cy + 2 * u
+  );
+  ctx.lineTo(cx + 22 * u, cy - 4 * u);
+  ctx.closePath();
+  gradFill(ctx, cx + 28 * u, cy - 22 * u, 0, 26 * u, C.hatFurTop, C.hatFurBot);
+  ctx.fill();
+  ctx.stroke();
+
+  // 雷锋帽 - 帽顶（圆顶，覆盖头顶）
+  ctx.beginPath();
+  ctx.moveTo(cx - 23 * u, cy - 18 * u);
+  ctx.bezierCurveTo(
+    cx - 23 * u, cy - 42 * u,
+    cx + 23 * u, cy - 42 * u,
+    cx + 23 * u, cy - 18 * u
+  );
+  ctx.lineTo(cx + 23 * u, cy - 12 * u);
+  ctx.lineTo(cx - 23 * u, cy - 12 * u);
+  ctx.closePath();
+  gradFill(ctx, cx, cy - 42 * u, 0, 30 * u, C.hatTop, C.hatBot);
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = lw;
+  ctx.stroke();
+
+  // 帽顶高光
+  ctx.beginPath();
+  ctx.ellipse(cx - 4 * u, cy - 32 * u, 10 * u, 4 * u, -0.3, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,235,180,0.18)';
+  ctx.fill();
+
+  // 帽檐毛茸茸纹理（细线）
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  ctx.lineWidth = 1;
+  for (let i = -20; i <= 20; i += 5) {
+    ctx.beginPath();
+    ctx.moveTo(cx + i * u, cy - 12 * u);
+    ctx.lineTo(cx + (i + 1) * u, cy - 9 * u);
+    ctx.stroke();
+  }
+
+  // ── 脸部细节 ──
+
+  // 眯眼（粗黑斜线 - 狡黠笑眼）
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = lw + 0.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 14 * u, cy - 14 * u);
+  ctx.quadraticCurveTo(cx - 10 * u, cy - 16 * u, cx - 6 * u, cy - 14 * u);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx + 6 * u, cy - 14 * u);
+  ctx.quadraticCurveTo(cx + 10 * u, cy - 16 * u, cx + 14 * u, cy - 14 * u);
+  ctx.stroke();
+
+  // 嘴角狡黠笑（斜向上的小弧）
+  ctx.lineWidth = lw - 0.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - 8 * u, cy - 2 * u);
+  ctx.bezierCurveTo(
+    cx - 4 * u, cy + 2 * u,
+    cx + 6 * u, cy + 2 * u,
+    cx + 11 * u, cy - 3 * u
+  );
+  ctx.stroke();
+
+  // 金牙（嘴角右侧）
+  ctx.fillStyle = C.goldTooth;
+  ctx.fillRect(cx + 4 * u, cy - 1 * u, 4 * u, 3 * u);
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(cx + 4 * u, cy - 1 * u, 4 * u, 3 * u);
+  // 金牙高光
+  ctx.fillStyle = 'rgba(255,255,200,0.7)';
+  ctx.fillRect(cx + 4.5 * u, cy - 0.5 * u, 1 * u, 1 * u);
+
+  // 胡渣（脸颊下方散点）
+  for (let i = 0; i < 6; i++) {
+    const dx = -12 + i * 4;
+    dot(ctx, cx + dx * u, cy + 3 * u, 0.9 * u, C.stubble);
+  }
+  // 下巴几点更深
+  dot(ctx, cx - 2 * u, cy + 6 * u, 1 * u, C.stubble);
+  dot(ctx, cx + 2 * u, cy + 6 * u, 1 * u, C.stubble);
+
+  // ── 帽顶星形装饰（雷锋帽的红色五角星 - 80s 街招气质）──
+  // 实际只画一个小红点 + 黄星
+  ctx.fillStyle = '#cc2020';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 36 * u, 3 * u, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // 黄色小五角星
+  ctx.fillStyle = C.goldTooth;
+  ctx.beginPath();
+  const sr = 1.5 * u;
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    const px = cx + Math.cos(a) * sr;
+    const py = cy - 36 * u + Math.sin(a) * sr;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+    const a2 = a + Math.PI / 5;
+    ctx.lineTo(
+      cx + Math.cos(a2) * sr * 0.4,
+      cy - 36 * u + Math.sin(a2) * sr * 0.4
+    );
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// ─── 场景（带深度 + 光锥 + 雨气）───
+function drawSceneV2(ctx, w, h) {
+  // 天空渐变（最远层）
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.5);
+  skyGrad.addColorStop(0, C.bgSkyTop);
+  skyGrad.addColorStop(1, C.bgSkyBot);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, w, h * 0.5);
+  // 微星
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  const stars = [[0.15,0.08],[0.3,0.15],[0.7,0.05],[0.85,0.12],[0.5,0.1],[0.92,0.2]];
+  for (const [sx, sy] of stars) {
+    ctx.beginPath(); ctx.arc(sx * w, sy * h, 1, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 远景墙暗影
+  const wallShadowGrad = ctx.createLinearGradient(0, h * 0.1, 0, h * 0.65);
+  wallShadowGrad.addColorStop(0, 'rgba(0,0,0,0.3)');
+  wallShadowGrad.addColorStop(1, 'rgba(0,0,0,0.7)');
+  ctx.fillStyle = wallShadowGrad;
+  ctx.fillRect(0, h * 0.1, w, h * 0.55);
+
+  // 砖墙（中景）
+  const wallGrad = ctx.createLinearGradient(0, h * 0.1, 0, h * 0.65);
+  wallGrad.addColorStop(0, C.bgWallTop);
+  wallGrad.addColorStop(1, C.bgWallBot);
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, h * 0.1, w, h * 0.55);
+
+  // 砖块纹理
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 1;
+  const brickW = 30, brickH = 14;
+  for (let y = h * 0.1; y < h * 0.65; y += brickH) {
+    const row = Math.floor((y - h * 0.1) / brickH);
+    const offset = (row % 2) * (brickW / 2);
+    for (let x = -brickW + offset; x < w; x += brickW) {
+      ctx.strokeRect(x, y, brickW, brickH);
+      // 一些砖随机暗角
+      if ((row + Math.floor(x / brickW)) % 5 === 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.fillRect(x + 2, y + 2, brickW - 4, 3);
+      }
+    }
+  }
+
+  // 墙上斑驳裂痕
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.1, h * 0.15);
+  ctx.lineTo(w * 0.13, h * 0.28);
+  ctx.lineTo(w * 0.18, h * 0.34);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(w * 0.42, h * 0.45);
+  ctx.lineTo(w * 0.45, h * 0.5);
+  ctx.lineTo(w * 0.52, h * 0.55);
+  ctx.stroke();
+
+  // 残破海报（左上）
+  ctx.fillStyle = 'rgba(200,180,140,0.18)';
+  ctx.fillRect(w * 0.06, h * 0.16, 50, 36);
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(w * 0.06, h * 0.16, 50, 36);
+  // 海报裂角
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.06 + 40, h * 0.16);
+  ctx.lineTo(w * 0.06 + 50, h * 0.16);
+  ctx.lineTo(w * 0.06 + 50, h * 0.16 + 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // 地面 (远到近渐暗)
+  const floorGrad = ctx.createLinearGradient(0, h * 0.65, 0, h);
+  floorGrad.addColorStop(0, '#1a120c');
+  floorGrad.addColorStop(0.5, '#0e0806');
+  floorGrad.addColorStop(1, '#000');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+  // 地面湿润反光（左中央两滩水洼）
+  ctx.fillStyle = 'rgba(120,140,160,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(w * 0.3, h * 0.86, 28, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(w * 0.7, h * 0.92, 35, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // 水洼反光高光
+  ctx.fillStyle = 'rgba(255,200,90,0.12)';
+  ctx.beginPath();
+  ctx.ellipse(w * 0.3, h * 0.85, 22, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(w * 0.7, h * 0.91, 28, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 路灯光锥（从右上发出）
+  const lampX = w * 0.85, lampY = h * 0.06;
+  const coneGrad = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, w);
+  coneGrad.addColorStop(0, 'rgba(255,210,100,0.35)');
+  coneGrad.addColorStop(0.2, 'rgba(255,180,80,0.18)');
+  coneGrad.addColorStop(0.5, 'rgba(255,150,60,0.06)');
+  coneGrad.addColorStop(1, 'rgba(255,150,60,0)');
+  ctx.fillStyle = coneGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // 路灯杆 + 灯泡
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(lampX - 2, lampY + 8, 3, h * 0.3);
+  // 灯臂
+  ctx.beginPath();
+  ctx.moveTo(lampX, lampY + 8);
+  ctx.lineTo(lampX - 30, lampY + 12);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.stroke();
+  // 灯泡
+  ctx.fillStyle = C.lampColor;
+  ctx.beginPath();
+  ctx.arc(lampX - 30, lampY + 14, 5, 0, Math.PI * 2);
+  ctx.fill();
+  // 灯泡环形光
+  ctx.fillStyle = 'rgba(255,235,150,0.6)';
+  ctx.beginPath();
+  ctx.arc(lampX - 30, lampY + 14, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 雨气/烟雾粒子
+  ctx.fillStyle = 'rgba(200,200,220,0.05)';
+  for (let i = 0; i < 30; i++) {
+    const px = Math.random() * w;
+    const py = h * 0.3 + Math.random() * h * 0.4;
+    const r = Math.random() * 20 + 8;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 散落杂物（左下：纸箱 + 空瓶）
+  ctx.fillStyle = '#3a2818';
+  ctx.fillRect(8, h * 0.78, 22, 18);
+  ctx.strokeStyle = '#1a1208';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(8, h * 0.78, 22, 18);
+  // 空瓶
+  ctx.fillStyle = '#2a3a4a';
+  ctx.fillRect(35, h * 0.83, 4, 12);
+  ctx.fillRect(43, h * 0.84, 3, 10);
+
+  // 招牌（中央悬挂）
+  const signCx = w * 0.5;
+  const signY = h * 0.04;
+  ctx.fillStyle = '#3a2820';
+  ctx.fillRect(signCx - 60, signY, 120, 18);
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(signCx - 60, signY, 120, 18);
+  // 招牌四角小灯泡
+  ctx.fillStyle = C.lampColor;
+  ctx.beginPath(); ctx.arc(signCx - 56, signY + 4, 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(signCx + 56, signY + 4, 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(signCx - 56, signY + 14, 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(signCx + 56, signY + 14, 1.5, 0, Math.PI * 2); ctx.fill();
+  // 招牌字
+  ctx.fillStyle = C.lampColor;
+  ctx.font = 'bold 11px "PingFang SC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('★ 幸 运 大 转 盘 ★', signCx, signY + 9);
+  // 挂绳
+  ctx.strokeStyle = '#3a2818';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(signCx - 40, signY);
+  ctx.lineTo(signCx - 40, 0);
+  ctx.moveTo(signCx + 40, signY);
+  ctx.lineTo(signCx + 40, 0);
+  ctx.stroke();
+
+  // 转盘（在场景里）
+  const wheelX = w * 0.5, wheelY = h * 0.5;
+  const wheelR = 55;
+  // 阴影
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.beginPath();
+  ctx.ellipse(wheelX, wheelY + wheelR + 8, wheelR * 0.9, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // 支架
+  ctx.fillStyle = '#4a2818';
+  ctx.fillRect(wheelX - wheelR * 0.7, wheelY + wheelR * 0.5, wheelR * 1.4, wheelR * 0.4);
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(wheelX - wheelR * 0.7, wheelY + wheelR * 0.5, wheelR * 1.4, wheelR * 0.4);
+  // 三脚架腿
+  ctx.fillStyle = '#2a1808';
+  ctx.fillRect(wheelX - wheelR * 0.55, wheelY + wheelR * 0.9, 3, wheelR * 0.5);
+  ctx.fillRect(wheelX + wheelR * 0.52, wheelY + wheelR * 0.9, 3, wheelR * 0.5);
+  // 转盘主体（米黄）
+  const wheelGrad = ctx.createRadialGradient(wheelX, wheelY - 8, 5, wheelX, wheelY, wheelR);
+  wheelGrad.addColorStop(0, '#fff5d0');
+  wheelGrad.addColorStop(1, '#d4b070');
+  ctx.fillStyle = wheelGrad;
+  ctx.beginPath();
+  ctx.arc(wheelX, wheelY, wheelR, 0, Math.PI * 2);
+  ctx.fill();
+  // 转盘外圈
+  ctx.strokeStyle = '#4a2818';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  // 6 等分
+  ctx.strokeStyle = '#5a3a20';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(wheelX, wheelY);
+    ctx.lineTo(wheelX + Math.cos(a) * wheelR, wheelY + Math.sin(a) * wheelR);
+    ctx.stroke();
+  }
+  // 6 个 symbol（用 emoji 因为方便）
+  const symbols = ['📱', '💵', '🚘', '✨', '?', '✗'];
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < 6; i++) {
+    const a = ((i + 0.5) / 6) * Math.PI * 2 - Math.PI / 2;
+    const r = wheelR * 0.62;
+    const x = wheelX + Math.cos(a) * r;
+    const y = wheelY + Math.sin(a) * r;
+    ctx.fillText(symbols[i], x, y);
+  }
+  // 中心钉
+  ctx.fillStyle = '#cc2020';
+  ctx.beginPath();
+  ctx.arc(wheelX, wheelY, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // 指针（红色三角）
+  ctx.fillStyle = '#cc2020';
+  ctx.beginPath();
+  ctx.moveTo(wheelX, wheelY - wheelR - 12);
+  ctx.lineTo(wheelX - 7, wheelY - wheelR + 3);
+  ctx.lineTo(wheelX + 7, wheelY - wheelR + 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // 边缘暗角（vignette）
+  const vig = ctx.createRadialGradient(w/2, h*0.55, w*0.35, w/2, h*0.55, w * 0.85);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+}
+
+// ─── 渲染 ───
+drawDayuye(document.getElementById('d1').getContext('2d'), 80, 95, 130);
+drawDayuye(document.getElementById('d2').getContext('2d'), 120, 145, 200);
+drawDayuye(document.getElementById('d3').getContext('2d'), 160, 195, 270);
+
+const sc = document.getElementById('scene1').getContext('2d');
+drawSceneV2(sc, 375, 600);
+// 在场景里画一个大爷（按钮位置示意）
+drawDayuye(sc, 187, 380, 80);
+</script>
+</body>
+</html>

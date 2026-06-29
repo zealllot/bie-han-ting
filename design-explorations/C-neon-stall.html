@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>方向 C · 雨夜烟摊 / Late-Night Neon Stall</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night-deep: #0a0816;
+  --night-mid: #161028;
+  --night-glass: #1a1535;
+  --neon-pink: #ff2a6d;
+  --neon-cyan: #05d9e8;
+  --neon-amber: #ffa033;
+  --neon-violet: #c061ff;
+  --glow-warm: #ff8c42;
+  --paper-cool: #d0d4e0;
+  --text-glow: #ffffff;
+  --text-dim: #8888aa;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #050310;
+  font-family: "Noto Serif SC", "PingFang SC", serif;
+  color: var(--paper-cool);
+}
+body {
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255,42,109,0.08), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(5,217,232,0.08), transparent 50%);
+}
+
+.review-header {
+  padding: 48px 64px 32px;
+  background: linear-gradient(180deg, var(--night-mid), var(--night-deep));
+  position: relative;
+  border-bottom: 1px solid var(--neon-pink);
+  box-shadow: 0 0 40px rgba(255,42,109,0.2);
+}
+.label-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--neon-cyan);
+  font-family: "DotGothic16", monospace;
+  font-size: 11px; letter-spacing: 0.3em;
+  margin-bottom: 16px;
+  border: 1px solid var(--neon-cyan);
+  text-shadow: 0 0 8px var(--neon-cyan);
+}
+h1.title {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 72px;
+  letter-spacing: 0.1em;
+  margin: 0 0 4px;
+  color: var(--text-glow);
+  text-shadow:
+    0 0 4px var(--neon-pink),
+    0 0 16px var(--neon-pink),
+    0 0 32px var(--neon-pink),
+    0 0 64px var(--neon-pink);
+}
+.title-en {
+  font-family: "DotGothic16", monospace;
+  font-size: 14px; color: var(--neon-amber);
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 6px var(--neon-amber);
+  margin-top: 8px;
+}
+.philosophy {
+  max-width: 720px; margin-top: 24px;
+  font-size: 17px; line-height: 1.8; color: var(--paper-cool);
+}
+.philosophy b { color: var(--neon-pink); text-shadow: 0 0 6px rgba(255,42,109,0.5); }
+.palette { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+.swatch {
+  width: 88px; height: 60px;
+  display: flex; align-items: end; padding: 4px 6px;
+  font-family: "DotGothic16", monospace; font-size: 9px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 64px;
+  padding: 64px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.screen-block { display: flex; flex-direction: column; align-items: center; }
+.screen-label {
+  font-family: "DotGothic16", monospace;
+  font-size: 11px; color: var(--neon-cyan);
+  letter-spacing: 0.3em;
+  margin-bottom: 16px;
+  text-shadow: 0 0 6px var(--neon-cyan);
+}
+
+.phone {
+  width: 375px;
+  aspect-ratio: 375 / 812;
+  background: var(--night-deep);
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,42,109,0.3),
+    inset 0 0 40px rgba(255,42,109,0.08),
+    0 0 60px rgba(5,217,232,0.15),
+    0 30px 80px rgba(0,0,0,0.7);
+}
+
+.screen { width: 100%; height: 100%; position: relative; overflow: hidden; }
+
+/* 雨夜背景层 */
+.rain-bg {
+  position: absolute; inset: 0;
+  background: url('../assets/sprites/05_scene_wheel.png') center/cover;
+  filter: brightness(0.25) saturate(1.3) hue-rotate(220deg);
+}
+.rain-blur {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10,8,22,0.7) 0%, rgba(22,16,40,0.3) 50%, rgba(10,8,22,0.85) 100%),
+    radial-gradient(ellipse at 80% 20%, rgba(255,42,109,0.15), transparent 50%),
+    radial-gradient(ellipse at 20% 70%, rgba(5,217,232,0.12), transparent 50%);
+}
+/* 雨水竖纹 */
+.rain-streaks {
+  position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 30px, rgba(255,255,255,0.04) 30px 31px),
+    repeating-linear-gradient(180deg, transparent 0 60px, rgba(5,217,232,0.03) 60px 61px);
+  pointer-events: none;
+}
+/* CRT scanlines */
+.scanlines {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 1px, rgba(0,0,0,0.15) 1px 2px);
+}
+
+/* ───── SPLASH ───── */
+.neon-title {
+  position: absolute; top: 22%; left: 0; right: 0;
+  text-align: center;
+}
+.neon-title h2 {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 96px;
+  margin: 0;
+  line-height: 0.9;
+  color: var(--text-glow);
+  text-shadow:
+    0 0 4px var(--text-glow),
+    0 0 8px var(--neon-pink),
+    0 0 24px var(--neon-pink),
+    0 0 48px var(--neon-pink);
+  letter-spacing: 0.05em;
+}
+.neon-title small {
+  display: block; margin-top: 16px;
+  font-family: "DotGothic16", monospace;
+  font-size: 14px; color: var(--neon-cyan);
+  letter-spacing: 0.4em;
+  text-shadow: 0 0 8px var(--neon-cyan);
+}
+
+.neon-rule {
+  position: absolute; top: 56%; left: 24px; right: 24px;
+  padding: 16px;
+  background: rgba(10,8,22,0.6);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,42,109,0.4);
+  text-align: center;
+  font-size: 15px; line-height: 1.7;
+  letter-spacing: 0.08em;
+}
+.neon-rule .ally { color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); font-weight: 700; }
+.neon-rule .enemy { color: var(--neon-pink); text-shadow: 0 0 8px var(--neon-pink); font-weight: 700; }
+.neon-rule small {
+  display: block; margin-top: 8px;
+  font-family: "DotGothic16", monospace;
+  font-size: 10px; color: var(--text-dim);
+  letter-spacing: 0.3em;
+}
+
+.neon-record {
+  position: absolute; top: 75%; left: 24px; right: 24px;
+  text-align: center;
+}
+.neon-record-label {
+  font-family: "DotGothic16", monospace;
+  font-size: 10px; color: var(--text-dim);
+  letter-spacing: 0.4em;
+}
+.neon-record-value {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 56px;
+  color: var(--neon-amber);
+  text-shadow:
+    0 0 4px var(--neon-amber),
+    0 0 20px var(--neon-amber),
+    0 0 48px var(--glow-warm);
+  line-height: 1;
+}
+
+.neon-cta {
+  position: absolute; bottom: 32px; left: 24px; right: 24px;
+  text-align: center;
+  padding: 14px;
+  background: transparent;
+  border: 2px solid var(--neon-cyan);
+  color: var(--neon-cyan);
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 8px var(--neon-cyan);
+  box-shadow: 0 0 24px rgba(5,217,232,0.4), inset 0 0 12px rgba(5,217,232,0.15);
+}
+
+/* 顶部状态条 */
+.neon-status {
+  position: absolute; top: 16px; left: 24px; right: 24px;
+  display: flex; justify-content: space-between;
+  font-family: "DotGothic16", monospace;
+  font-size: 10px; color: var(--text-dim);
+  letter-spacing: 0.2em;
+  z-index: 2;
+}
+.neon-status .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--neon-cyan); box-shadow: 0 0 6px var(--neon-cyan);
+  vertical-align: middle; margin-right: 6px;
+}
+
+/* ───── TEACHING ───── */
+.neon-eyebrow {
+  position: absolute; top: 50px; left: 24px;
+  padding: 4px 10px;
+  background: rgba(255,42,109,0.15);
+  border: 1px solid var(--neon-pink);
+  font-family: "DotGothic16", monospace;
+  font-size: 9px; color: var(--neon-pink);
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 4px var(--neon-pink);
+}
+
+.neon-portrait-frame {
+  position: absolute; top: 110px; left: 50px; right: 50px;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle, rgba(255,42,109,0.15) 0%, transparent 60%),
+    radial-gradient(circle at 30% 30%, rgba(5,217,232,0.1), transparent 50%);
+  border: 1px solid rgba(255,42,109,0.4);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px rgba(255,42,109,0.2), inset 0 0 24px rgba(255,42,109,0.15);
+}
+.neon-portrait-frame::before {
+  content: ''; position: absolute; inset: 6px;
+  border: 1px solid rgba(5,217,232,0.3);
+  pointer-events: none;
+}
+.neon-portrait-frame img {
+  width: 70%; height: 70%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter:
+    drop-shadow(0 0 16px rgba(255,42,109,0.4))
+    drop-shadow(0 0 32px rgba(255,42,109,0.2));
+}
+.neon-portrait-frame .crosshair { position: absolute; color: var(--neon-cyan); font-family: monospace; font-size: 10px; }
+.neon-portrait-frame .crosshair.tl { top: 8px; left: 8px; }
+.neon-portrait-frame .crosshair.tr { top: 8px; right: 8px; }
+.neon-portrait-frame .crosshair.bl { bottom: 8px; left: 8px; }
+.neon-portrait-frame .crosshair.br { bottom: 8px; right: 8px; }
+
+.neon-name {
+  position: absolute; top: calc(110px + 100% / 375 * 60 + 280px); left: 0; right: 0;
+  text-align: center;
+}
+.neon-story {
+  position: absolute; top: 460px; left: 24px; right: 24px;
+  padding: 10px 12px;
+  background: rgba(10,8,22,0.7);
+  border-left: 2px solid var(--neon-cyan);
+  font-size: 13px; line-height: 1.5;
+  color: var(--paper-cool);
+  font-style: italic;
+}
+.neon-name-text {
+  position: absolute; top: 510px; left: 0; right: 0;
+  text-align: center;
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 44px;
+  letter-spacing: 0.12em;
+  color: var(--text-glow);
+  text-shadow:
+    0 0 4px var(--text-glow),
+    0 0 12px var(--neon-cyan);
+}
+.neon-quote {
+  position: absolute; top: 570px; left: 0; right: 0;
+  text-align: center;
+  font-size: 14px; color: var(--neon-amber);
+  text-shadow: 0 0 6px var(--neon-amber);
+  font-style: italic;
+}
+.neon-verdict {
+  position: absolute; bottom: 80px; left: 24px; right: 24px;
+  padding: 14px;
+  background: rgba(5,217,232,0.08);
+  border: 2px solid var(--neon-cyan);
+  text-align: center;
+  box-shadow: 0 0 24px rgba(5,217,232,0.3);
+}
+.neon-verdict.enemy {
+  background: rgba(255,42,109,0.08);
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 24px rgba(255,42,109,0.3);
+}
+.neon-verdict-label {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 22px;
+  color: var(--text-glow);
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 6px var(--neon-cyan);
+}
+.neon-verdict.enemy .neon-verdict-label { text-shadow: 0 0 6px var(--neon-pink); }
+.neon-verdict-en {
+  font-family: "DotGothic16", monospace;
+  font-size: 9px; letter-spacing: 0.3em;
+  color: var(--text-dim); margin-top: 4px;
+}
+.neon-verdict-key {
+  font-size: 10px; color: var(--text-dim);
+  margin-top: 6px; padding-top: 4px;
+  border-top: 1px dashed rgba(255,255,255,0.1);
+}
+
+.neon-cta-small {
+  position: absolute; bottom: 24px; left: 24px; right: 24px;
+  text-align: center;
+  font-family: "DotGothic16", monospace;
+  font-size: 11px; color: var(--text-dim);
+  letter-spacing: 0.3em;
+}
+.neon-cta-small::before { content: '▷ '; color: var(--neon-cyan); }
+
+/* ───── CHALLENGE ───── */
+.chal-hud-c {
+  position: absolute; top: 24px; left: 24px; right: 24px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  z-index: 5;
+}
+.chal-score-c {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--text-glow);
+  text-shadow:
+    0 0 8px var(--text-glow),
+    0 0 24px var(--neon-amber),
+    0 0 48px var(--neon-amber);
+}
+.chal-score-c small {
+  display: block;
+  font-family: "DotGothic16", monospace;
+  font-size: 9px; color: var(--text-dim);
+  letter-spacing: 0.3em;
+  margin-top: 4px;
+  text-shadow: none;
+}
+.chal-combo-c {
+  padding: 4px 10px;
+  background: rgba(255,42,109,0.15);
+  border: 1px solid var(--neon-pink);
+  color: var(--neon-pink);
+  font-family: "DotGothic16", monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 4px var(--neon-pink);
+  box-shadow: 0 0 12px rgba(255,42,109,0.3);
+}
+
+.chal-area-c {
+  position: absolute; inset: 0;
+  padding: 110px 18px 60px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-content: center;
+}
+
+.neon-btn {
+  background: rgba(26,21,53,0.7);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(5,217,232,0.3);
+  padding: 14px 10px 10px;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 0 24px rgba(5,217,232,0.12), inset 0 0 16px rgba(5,217,232,0.05);
+}
+.neon-btn::before {
+  content: ''; position: absolute; inset: 3px;
+  border: 1px solid rgba(255,42,109,0.15);
+  pointer-events: none;
+}
+.neon-btn img {
+  width: 75%; max-height: 90px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 12px rgba(5,217,232,0.4));
+}
+.neon-btn-timer {
+  width: 100%; height: 3px;
+  background: rgba(255,255,255,0.1);
+  margin-top: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.neon-btn-timer-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan);
+}
+.neon-btn.alert {
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 24px rgba(255,42,109,0.5), inset 0 0 16px rgba(255,42,109,0.1);
+  animation: neonPulse 0.7s ease-in-out infinite alternate;
+}
+.neon-btn.alert .neon-btn-timer-fill {
+  background: var(--neon-pink);
+  box-shadow: 0 0 8px var(--neon-pink);
+}
+@keyframes neonPulse {
+  from { box-shadow: 0 0 24px rgba(255,42,109,0.5), inset 0 0 16px rgba(255,42,109,0.1); }
+  to { box-shadow: 0 0 48px rgba(255,42,109,0.7), inset 0 0 24px rgba(255,42,109,0.2); }
+}
+
+.chal-foot-c {
+  position: absolute; bottom: 16px; left: 0; right: 0;
+  text-align: center;
+  font-family: "DotGothic16", monospace;
+  font-size: 10px; color: var(--text-dim);
+  letter-spacing: 0.3em;
+}
+
+/* ───── DEATH ───── */
+.death-blood {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255,42,109,0.18), transparent 60%);
+}
+.death-static {
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,42,109,0.04) 2px 3px);
+  pointer-events: none;
+}
+.death-title-c {
+  position: absolute; top: 80px; left: 0; right: 0;
+  text-align: center;
+}
+.death-title-c h2 {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 78px;
+  margin: 0; line-height: 0.9;
+  color: var(--neon-pink);
+  text-shadow:
+    0 0 4px var(--neon-pink),
+    0 0 16px var(--neon-pink),
+    0 0 48px var(--neon-pink);
+  letter-spacing: 0.1em;
+  position: relative;
+}
+.death-title-c h2::after {
+  content: 'GAME OVER';
+  display: block;
+  font-family: "DotGothic16", monospace;
+  font-size: 13px; letter-spacing: 0.5em;
+  color: var(--text-dim);
+  text-shadow: none;
+  margin-top: 8px;
+}
+
+.death-score-c {
+  position: absolute; top: 240px; left: 0; right: 0;
+  text-align: center;
+}
+.death-score-c small {
+  font-family: "DotGothic16", monospace;
+  font-size: 10px; color: var(--text-dim);
+  letter-spacing: 0.4em;
+}
+.death-score-c b {
+  display: block;
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 64px; line-height: 1;
+  color: var(--neon-amber);
+  text-shadow:
+    0 0 4px var(--neon-amber),
+    0 0 24px var(--neon-amber);
+  margin-top: 4px;
+}
+
+.death-suspect {
+  position: absolute; top: 360px; left: 24px; right: 24px;
+  padding: 12px;
+  background: rgba(10,8,22,0.7);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--neon-pink);
+  display: flex; gap: 12px; align-items: center;
+  box-shadow: 0 0 24px rgba(255,42,109,0.25);
+}
+.death-suspect img {
+  width: 56px; height: 56px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(255,42,109,0.5));
+}
+.death-suspect-text {
+  flex: 1;
+  font-size: 12px; line-height: 1.5;
+}
+.death-suspect-text .name {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 18px; color: var(--text-glow);
+  text-shadow: 0 0 4px var(--neon-pink);
+  letter-spacing: 0.1em;
+}
+.death-suspect-text .reason {
+  color: var(--neon-amber);
+  text-shadow: 0 0 4px var(--neon-amber);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.death-key-c {
+  position: absolute; top: 460px; left: 24px; right: 24px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--neon-cyan);
+  font-size: 11px; line-height: 1.5;
+  color: var(--paper-cool);
+  font-style: italic;
+  background: rgba(5,217,232,0.05);
+}
+.death-key-c b { color: var(--neon-cyan); text-shadow: 0 0 4px var(--neon-cyan); }
+
+.death-prize-c {
+  position: absolute; bottom: 110px; left: 24px; right: 24px;
+  text-align: center;
+}
+.death-prize-c-label {
+  font-family: "DotGothic16", monospace;
+  font-size: 9px; color: var(--text-dim);
+  letter-spacing: 0.4em;
+  margin-bottom: 6px;
+}
+.death-prize-c img {
+  width: 100%;
+  image-rendering: pixelated;
+  filter: brightness(0.7) drop-shadow(0 0 12px rgba(255,160,51,0.3));
+}
+.death-prize-c small {
+  display: block; margin-top: 4px;
+  font-size: 10px; color: var(--text-dim);
+  font-style: italic;
+}
+
+.death-cta-c {
+  position: absolute; bottom: 28px; left: 24px; right: 24px;
+  text-align: center;
+  padding: 12px;
+  border: 2px solid var(--neon-pink);
+  color: var(--neon-pink);
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 18px; letter-spacing: 0.3em;
+  text-shadow: 0 0 6px var(--neon-pink);
+  background: rgba(255,42,109,0.05);
+  box-shadow: 0 0 24px rgba(255,42,109,0.3), inset 0 0 12px rgba(255,42,109,0.1);
+}
+
+.signature {
+  text-align: center;
+  padding: 32px;
+  font-family: "DotGothic16", monospace;
+  font-size: 10px;
+  color: var(--neon-pink);
+  letter-spacing: 0.4em;
+  text-shadow: 0 0 8px var(--neon-pink);
+  opacity: 0.7;
+}
+</style>
+</head>
+<body>
+
+<header class="review-header">
+  <span class="label-tag">DIRECTION C · 3/3</span>
+  <h1 class="title">雨夜烟摊</h1>
+  <p class="title-en">LATE - NIGHT NEON STALL</p>
+  <p class="philosophy">
+    王家卫《重庆森林》的雨夜街灯 + Cyberpunk: Edgerunners 的霓虹 + 80 年代香港赌摊的紫红粉。
+    把骗局放进<b>深夜两点的天津小巷</b>——湿漉漉的转盘反光、霓虹粉的招牌字、玻璃挡风的反射、暧昧的危险感。
+    安静、危险、暧昧——不是吆喝着骗你，是温柔地引你下水。
+    适合做"成年人才听得懂的天津小学生反应力测试"。
+  </p>
+  <div class="palette">
+    <div class="swatch" style="background:#0a0816;color:#ff2a6d;border-color:#ff2a6d">#0a0816</div>
+    <div class="swatch" style="background:#ff2a6d;color:#000">#ff2a6d</div>
+    <div class="swatch" style="background:#05d9e8;color:#000">#05d9e8</div>
+    <div class="swatch" style="background:#ffa033;color:#000">#ffa033</div>
+    <div class="swatch" style="background:#c061ff;color:#000">#c061ff</div>
+  </div>
+</header>
+
+<div class="gallery">
+  <!-- ─── SPLASH ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 01 SPLASH</div>
+    <div class="phone"><div class="screen">
+      <div class="rain-bg"></div>
+      <div class="rain-blur"></div>
+      <div class="rain-streaks"></div>
+      <div class="neon-status">
+        <span><span class="dot"></span>23:47 · 天津</span>
+        <span>BIEHANTING · v0.1</span>
+      </div>
+      <div class="neon-title">
+        <h2>别<br>喊<br>停</h2>
+        <small>B I E H A N T I N G</small>
+      </div>
+      <div class="neon-rule">
+        看到 <span class="ally">玩家方</span> · 要按<br>
+        看到 <span class="enemy">反派</span> · 别按
+        <small>按错或漏按 → 没中</small>
+      </div>
+      <div class="neon-record">
+        <div class="neon-record-label">HIGH SCORE · 最 高 撑 分</div>
+        <div class="neon-record-value">487</div>
+      </div>
+      <div class="neon-cta">点 击 开 始</div>
+      <div class="scanlines"></div>
+    </div></div>
+  </div>
+
+  <!-- ─── TEACHING ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 02 TEACHING</div>
+    <div class="phone"><div class="screen">
+      <div class="rain-bg"></div>
+      <div class="rain-blur"></div>
+      <div class="neon-status">
+        <span><span class="dot"></span>认识角色 · 02</span>
+        <span>NEW</span>
+      </div>
+      <div class="neon-eyebrow">★ 玩家方 · ALLY ★</div>
+      <div class="neon-portrait-frame">
+        <span class="crosshair tl">┌</span>
+        <span class="crosshair tr">┐</span>
+        <span class="crosshair bl">└</span>
+        <span class="crosshair br">┘</span>
+        <img src="../assets/sprites/02_xiaoxuesheng.png">
+      </div>
+      <div class="neon-story">
+        一个圆头小学生委屈巴巴跑过来：「5555……我妈弃保了……」
+      </div>
+      <div class="neon-name-text">小 学 生</div>
+      <div class="neon-quote">"别喊停！"</div>
+      <div class="neon-verdict">
+        <div class="neon-verdict-label">玩 家 方 · 必 须 按</div>
+        <div class="neon-verdict-en">ALLY · TAP IN TIME</div>
+        <div class="neon-verdict-key">辨识：蘑菇头 + 亮黄卫衣 + 橙书包</div>
+      </div>
+      <div class="neon-cta-small">点 击 屏 幕 继 续</div>
+      <div class="scanlines"></div>
+    </div></div>
+  </div>
+
+  <!-- ─── CHALLENGE ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 03 CHALLENGE</div>
+    <div class="phone"><div class="screen">
+      <div class="rain-bg"></div>
+      <div class="rain-blur"></div>
+      <div class="chal-hud-c">
+        <div class="chal-score-c">247<small>SCORE · 撑分</small></div>
+        <div class="chal-combo-c">×3 COMBO</div>
+      </div>
+      <div class="chal-area-c">
+        <div class="neon-btn alert">
+          <img src="../assets/sprites/01_dayuye.png">
+          <div class="neon-btn-timer"><div class="neon-btn-timer-fill" style="width:25%"></div></div>
+        </div>
+        <div class="neon-btn">
+          <img src="../assets/sprites/04_huanggou.png">
+          <div class="neon-btn-timer"><div class="neon-btn-timer-fill" style="width:80%"></div></div>
+        </div>
+        <div class="neon-btn">
+          <img src="../assets/sprites/08_weizhuang_dayuye.png">
+          <div class="neon-btn-timer"><div class="neon-btn-timer-fill" style="width:55%"></div></div>
+        </div>
+      </div>
+      <div class="chal-foot-c">UNLOCKED · 已识 6 角色</div>
+      <div class="rain-streaks"></div>
+      <div class="scanlines"></div>
+    </div></div>
+  </div>
+
+  <!-- ─── DEATH ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 04 DEATH</div>
+    <div class="phone"><div class="screen">
+      <div class="rain-bg"></div>
+      <div class="rain-blur"></div>
+      <div class="death-blood"></div>
+      <div class="death-static"></div>
+      <div class="neon-status">
+        <span><span class="dot" style="background:#ff2a6d;box-shadow:0 0 6px #ff2a6d"></span>23:48 · DEAD</span>
+        <span>FATAL</span>
+      </div>
+      <div class="death-title-c"><h2>没 中 了</h2></div>
+      <div class="death-score-c">
+        <small>FINAL · 撑 了</small>
+        <b>247</b>
+      </div>
+      <div class="death-suspect">
+        <img src="../assets/sprites/08_weizhuang_dayuye.png">
+        <div class="death-suspect-text">
+          <div class="name">伪装版大爷</div>
+          <div class="reason">按了反派 → 大爷喊「喊慢了！」</div>
+        </div>
+      </div>
+      <div class="death-key-c">
+        <b>辨识关键：</b>黄帽看似小学生，但脸是大爷的胡渣 + 金牙
+      </div>
+      <div class="death-prize-c">
+        <div class="death-prize-c-label">▼ 差点中的奖品 ▼</div>
+        <img src="../assets/sprites/06_items.png">
+        <small>（其实是假货）</small>
+      </div>
+      <div class="death-cta-c">点 击 重 来</div>
+      <div class="scanlines"></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="signature">DIRECTION C · LATE NIGHT NEON STALL · 雨夜烟摊</div>
+</body>
+</html>

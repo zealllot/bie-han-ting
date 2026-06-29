@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>方向 B · 天津小报 / Tianjin Tabloid</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=ZCOOL+QingKe+HuangYou&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f4ecd8;
+  --paper-dark: #e8dcb8;
+  --ink: #1a1a1a;
+  --ink-soft: #3a3a3a;
+  --stamp-red: #b22222;
+  --stamp-red-dark: #8b1a1a;
+  --highlight-yellow: #f3c623;
+  --rule: #2a2a2a;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #2a2218;
+  font-family: "Noto Serif SC", "PingFang SC", serif;
+  color: var(--ink);
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: radial-gradient(ellipse at 30% 20%, rgba(0,0,0,0.4), transparent 50%);
+}
+
+.review-header {
+  padding: 48px 64px 32px;
+  background: var(--paper);
+  position: relative;
+  border-bottom: 8px double var(--ink);
+}
+.label-tag {
+  display: inline-block;
+  padding: 4px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Noto Serif SC", serif; font-weight: 700;
+  font-size: 12px; letter-spacing: 0.3em;
+  margin-bottom: 16px;
+}
+h1.title {
+  font-family: "Noto Serif SC", serif;
+  font-weight: 900;
+  font-size: 72px;
+  letter-spacing: 0.15em;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+.title-en {
+  font-family: "Noto Serif SC", serif; font-weight: 500;
+  font-size: 14px; color: var(--ink-soft);
+  letter-spacing: 0.3em;
+  border-top: 2px solid var(--ink);
+  padding-top: 8px;
+  display: inline-block;
+}
+.philosophy {
+  max-width: 720px; margin-top: 24px;
+  font-size: 17px; line-height: 1.8; color: var(--ink-soft);
+  font-weight: 500;
+}
+.philosophy b { color: var(--stamp-red); }
+.palette {
+  display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap;
+}
+.swatch {
+  width: 88px; height: 60px;
+  display: flex; align-items: end; padding: 4px 6px;
+  font-family: monospace; font-size: 10px; font-weight: bold;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 64px;
+  padding: 64px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.screen-block { display: flex; flex-direction: column; align-items: center; }
+.screen-label {
+  font-family: "Noto Serif SC", serif; font-weight: 700;
+  font-size: 12px; color: var(--paper);
+  letter-spacing: 0.3em;
+  margin-bottom: 16px;
+}
+.screen-label::before { content: '◢ '; }
+
+.phone {
+  width: 375px;
+  aspect-ratio: 375 / 812;
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 6px var(--ink),
+    0 30px 60px rgba(0,0,0,0.5);
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.018) 2px, rgba(0,0,0,0.018) 3px),
+    radial-gradient(circle at 20% 30%, rgba(178,34,34,0.04), transparent 40%);
+  border-radius: 4px;
+}
+
+.screen { width: 100%; height: 100%; position: relative; overflow: hidden; }
+
+/* ───── SPLASH ───── */
+.tab-masthead {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 10px 16px 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 11px; letter-spacing: 0.25em;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.tab-masthead small { font-size: 9px; opacity: 0.7; letter-spacing: 0.2em; }
+
+.tab-title-block {
+  text-align: center;
+  padding: 40px 12px 20px;
+}
+.tab-title-block h2 {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 88px;
+  margin: 0; line-height: 0.85;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  border-bottom: 4px solid var(--ink);
+  padding-bottom: 12px;
+  position: relative;
+}
+.tab-title-block h2::after {
+  content: '别 喊 停';
+  position: absolute; bottom: -32px; left: 50%; transform: translateX(-50%);
+  font-size: 14px; font-weight: 500;
+  background: var(--paper); padding: 0 16px;
+  letter-spacing: 0.3em;
+}
+.tab-title-block .stamp {
+  display: inline-block; margin-top: 40px;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--stamp-red);
+  border: 3px double var(--stamp-red);
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 13px; letter-spacing: 0.3em;
+  transform: rotate(-4deg);
+}
+
+.tab-headlines {
+  padding: 8px 16px;
+  font-family: "Noto Serif SC", serif;
+  font-size: 14px; line-height: 1.7;
+  color: var(--ink-soft);
+}
+.tab-headlines .hl-row {
+  display: flex; justify-content: space-between;
+  border-bottom: 1px dashed var(--ink-soft);
+  padding: 6px 0;
+}
+.tab-headlines .hl-row b { color: var(--stamp-red); }
+.tab-headlines .hl-tag {
+  background: var(--ink); color: var(--paper);
+  font-size: 10px; padding: 2px 6px;
+}
+
+.tab-record {
+  margin: 14px 16px;
+  padding: 12px;
+  background: var(--paper-dark);
+  border: 2px solid var(--ink);
+  text-align: center;
+}
+.tab-record-label {
+  font-size: 10px; letter-spacing: 0.3em;
+  color: var(--ink-soft);
+}
+.tab-record-value {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 42px;
+  color: var(--stamp-red);
+  text-shadow: 2px 2px 0 var(--ink);
+  line-height: 1;
+  margin: 4px 0;
+}
+
+.tab-cta {
+  position: absolute; bottom: 36px; left: 16px; right: 16px;
+  padding: 14px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 22px; letter-spacing: 0.3em;
+}
+.tab-cta::before { content: '▷ '; color: var(--highlight-yellow); }
+
+.tab-foot {
+  position: absolute; bottom: 8px; left: 16px; right: 16px;
+  text-align: center;
+  font-size: 9px; color: var(--ink-soft); letter-spacing: 0.2em;
+  border-top: 1px solid var(--ink-soft);
+  padding-top: 4px;
+}
+
+/* ───── TEACHING ───── */
+.tab-section-bar {
+  background: var(--ink); color: var(--paper);
+  padding: 4px 12px;
+  display: flex; justify-content: space-between;
+  font-size: 10px; letter-spacing: 0.3em;
+  font-weight: 700;
+}
+
+.tab-article {
+  padding: 16px;
+}
+.tab-article-eyebrow {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--stamp-red);
+  color: var(--paper);
+  font-family: "Noto Serif SC", serif; font-weight: 700;
+  font-size: 10px; letter-spacing: 0.25em;
+  margin-bottom: 6px;
+}
+.tab-article-title {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 32px;
+  margin: 4px 0;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+}
+.tab-article-deck {
+  font-size: 13px; line-height: 1.5;
+  font-style: italic;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 8px 0;
+  margin: 8px 0 14px;
+}
+.tab-portrait {
+  text-align: center;
+  position: relative;
+  background:
+    radial-gradient(circle at center, var(--paper) 0 35%, transparent 35%),
+    repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,0.04) 4px 5px);
+  padding: 12px;
+  border: 3px solid var(--ink);
+  margin-bottom: 12px;
+}
+.tab-portrait img {
+  width: 150px;
+  image-rendering: pixelated;
+  filter: contrast(1.1) saturate(0.9);
+}
+.tab-portrait-caption {
+  font-size: 11px; color: var(--ink-soft);
+  font-style: italic; margin-top: 6px;
+  border-top: 1px dashed var(--ink-soft);
+  padding-top: 4px;
+}
+.tab-quote {
+  font-family: "Ma Shan Zheng", "Noto Serif SC", serif;
+  font-size: 26px;
+  text-align: center;
+  color: var(--ink);
+  margin: 12px 0;
+}
+.tab-quote::before { content: '「'; color: var(--stamp-red); }
+.tab-quote::after { content: '」'; color: var(--stamp-red); }
+
+.tab-verdict {
+  display: flex; align-items: stretch;
+  border: 3px solid var(--ink);
+  margin-top: 10px;
+}
+.tab-verdict-left {
+  flex: 0 0 80px;
+  background: var(--ink); color: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 36px;
+}
+.tab-verdict-left.ally { background: var(--stamp-red); }
+.tab-verdict-right {
+  flex: 1; padding: 10px;
+  background: var(--paper-dark);
+}
+.tab-verdict-label {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+.tab-verdict-en {
+  font-size: 9px; color: var(--ink-soft);
+  letter-spacing: 0.3em;
+  margin-top: 2px;
+}
+.tab-verdict-key {
+  font-size: 11px; color: var(--ink-soft);
+  margin-top: 6px;
+  border-top: 1px dashed var(--ink-soft);
+  padding-top: 4px;
+}
+
+/* ───── CHALLENGE ───── */
+.chal-overlay { background: linear-gradient(180deg, rgba(244,236,216,0.92) 0%, rgba(244,236,216,0.96) 100%); position: absolute; inset: 0; }
+.scene-bg-c { position: absolute; inset: 0; background: url('../assets/sprites/05_scene_wheel.png') center/cover; filter: grayscale(1) contrast(1.2) brightness(0.7); opacity: 0.35; }
+
+.chal-header {
+  position: absolute; top: 0; left: 0; right: 0;
+  background: var(--ink); color: var(--paper);
+  padding: 6px 16px;
+  font-size: 10px; letter-spacing: 0.3em;
+  display: flex; justify-content: space-between; font-weight: 700;
+}
+
+.chal-score-banner {
+  margin-top: 36px; text-align: center;
+  padding: 16px 0;
+  border-top: 4px double var(--ink);
+  border-bottom: 4px double var(--ink);
+}
+.chal-score-banner-label {
+  font-size: 10px; letter-spacing: 0.4em;
+  color: var(--ink-soft);
+}
+.chal-score-banner-value {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 76px;
+  line-height: 0.9;
+  color: var(--ink);
+}
+.chal-combo {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  background: var(--stamp-red); color: var(--paper);
+  font-size: 11px; letter-spacing: 0.3em;
+  transform: rotate(-2deg);
+}
+
+.chal-buttons-area {
+  position: absolute; top: 200px; left: 14px; right: 14px; bottom: 50px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-content: center;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  padding: 10px;
+  position: relative;
+  display: flex; flex-direction: column;
+}
+.tab-btn-num {
+  position: absolute; top: 4px; left: 4px;
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+.tab-btn-img {
+  width: 100%; flex: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.tab-btn-img img {
+  max-width: 100%; max-height: 90px;
+  image-rendering: pixelated;
+}
+.tab-btn-timer {
+  height: 5px;
+  background: var(--paper-dark);
+  border: 1px solid var(--ink);
+  margin-top: 4px;
+  position: relative;
+}
+.tab-btn-timer-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--ink);
+}
+.tab-btn.alert { animation: tabAlert 0.5s steps(2,end) infinite; }
+.tab-btn.alert .tab-btn-timer-fill { background: var(--stamp-red); }
+@keyframes tabAlert {
+  from { box-shadow: 0 0 0 0 var(--stamp-red); }
+  to { box-shadow: 0 0 0 4px var(--stamp-red); }
+}
+
+.chal-foot-tab {
+  position: absolute; bottom: 10px; left: 16px; right: 16px;
+  text-align: center;
+  font-size: 9px; color: var(--ink-soft);
+  letter-spacing: 0.3em;
+  border-top: 1px solid var(--ink-soft);
+  padding-top: 4px;
+}
+
+/* ───── DEATH ───── */
+.death-paper { position: absolute; inset: 0;
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 30% 30%, rgba(178,34,34,0.06), transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 3px);
+}
+.death-extra {
+  background: var(--ink); color: var(--paper);
+  padding: 8px 14px;
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 24px; letter-spacing: 0.4em;
+  text-align: center;
+}
+.death-extra small { display: block; font-size: 10px; opacity: 0.7; letter-spacing: 0.3em; }
+
+.death-headline {
+  text-align: center;
+  padding: 24px 12px 12px;
+  position: relative;
+}
+.death-headline h2 {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 56px;
+  margin: 0;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  position: relative;
+  display: inline-block;
+}
+.death-headline h2::after {
+  content: ''; display: block;
+  height: 6px;
+  background: var(--stamp-red);
+  margin-top: 4px;
+}
+.death-stamp-big {
+  position: absolute; top: 24px; right: 16px;
+  padding: 10px 16px;
+  border: 4px solid var(--stamp-red);
+  color: var(--stamp-red);
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 14px; letter-spacing: 0.3em;
+  transform: rotate(8deg);
+  background: rgba(178,34,34,0.04);
+}
+
+.death-body {
+  padding: 0 16px;
+}
+.death-score-row {
+  display: flex; align-items: baseline; justify-content: center; gap: 10px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 8px 0;
+}
+.death-score-row b {
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 48px; line-height: 1;
+}
+.death-score-row .lbl { font-size: 12px; color: var(--ink-soft); letter-spacing: 0.2em; }
+.death-record-mini {
+  margin-top: 10px; padding: 10px;
+  background: var(--paper-dark);
+  border: 2px solid var(--ink);
+  display: flex; gap: 10px;
+}
+.death-record-mini img {
+  width: 60px; height: 60px;
+  image-rendering: pixelated;
+  filter: contrast(1.1);
+}
+.death-record-text {
+  flex: 1; font-size: 12px; line-height: 1.4;
+}
+.death-record-text b { color: var(--stamp-red); font-size: 14px; }
+
+.death-keyhint {
+  margin-top: 8px; padding: 6px 8px;
+  font-size: 11px; color: var(--ink-soft);
+  font-style: italic;
+  background: rgba(0,0,0,0.04);
+  border-left: 3px solid var(--stamp-red);
+}
+
+.death-prize-row {
+  margin-top: 10px;
+  padding: 8px;
+  border: 2px dashed var(--ink-soft);
+  text-align: center;
+}
+.death-prize-row-head {
+  font-size: 10px; letter-spacing: 0.3em; color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.death-prize-row img {
+  width: 100%; image-rendering: pixelated;
+}
+.death-prize-row small {
+  display: block; font-size: 10px; color: var(--ink-soft);
+  font-style: italic; margin-top: 4px;
+}
+
+.death-cta-tab {
+  position: absolute; bottom: 16px; left: 16px; right: 16px;
+  padding: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+  font-family: "Noto Serif SC", serif; font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.3em;
+}
+
+.signature {
+  text-align: center;
+  padding: 32px;
+  font-family: "Noto Serif SC", serif; font-weight: 700;
+  font-size: 11px;
+  color: var(--paper-dark);
+  letter-spacing: 0.4em;
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+
+<header class="review-header">
+  <span class="label-tag">DIRECTION B · 2/3</span>
+  <h1 class="title">天津小报</h1>
+  <p class="title-en">TIANJIN TABLOID × 案 件 专 栏</p>
+  <p class="philosophy">
+    把这场骗局做成 <b>1990 年代的天津市井小报</b>：报头标语、章戳印记、版面分块、宋黑双体对位、墨色微晕。
+    每个角色像「人物专访」、教学帧像「头版头条」、死亡复盘像「号外·翻车现场笔录」。
+    用<b>编辑设计的克制和章戳的痞气</b>承接街边骗局——比 A 更安静、更老成，但留出更多嬉笑怒骂的空间。
+  </p>
+  <div class="palette">
+    <div class="swatch" style="background:#f4ecd8;color:#000">#f4ecd8</div>
+    <div class="swatch" style="background:#1a1a1a;color:#fff">#1a1a1a</div>
+    <div class="swatch" style="background:#b22222;color:#fff">#b22222</div>
+    <div class="swatch" style="background:#e8dcb8;color:#000">#e8dcb8</div>
+    <div class="swatch" style="background:#f3c623;color:#000">#f3c623</div>
+  </div>
+</header>
+
+<div class="gallery">
+  <!-- ─── SPLASH ─── -->
+  <div class="screen-block">
+    <div class="screen-label">01 SPLASH · 启动屏</div>
+    <div class="phone"><div class="screen">
+      <div class="tab-masthead">
+        津门小报 <small>癸卯·五月·廿八</small>
+      </div>
+      <div class="tab-title-block">
+        <h2>反 应 速 报</h2>
+        <div class="stamp">第 003 期 · 内 部 发 行</div>
+      </div>
+      <div class="tab-headlines">
+        <div class="hl-row"><span><b>头条</b>　看到「玩家方」要按</span><span class="hl-tag">必读</span></div>
+        <div class="hl-row"><span><b>次条</b>　看到「反派」别按</span><span class="hl-tag">铁律</span></div>
+        <div class="hl-row" style="border-bottom:none"><span>　　　按错或漏按 → 没中</span><span style="font-size:10px;color:#999">规则·一</span></div>
+      </div>
+      <div class="tab-record">
+        <div class="tab-record-label">本 报 最 高 撑 分</div>
+        <div class="tab-record-value">487</div>
+        <div class="tab-record-label" style="font-size:9px">HIGH SCORE · KEEP RECORD</div>
+      </div>
+      <div class="tab-cta">点 击 开 始</div>
+      <div class="tab-foot">天 津 市 街 边 民 间 反 应 力 测 评</div>
+    </div></div>
+  </div>
+
+  <!-- ─── TEACHING ─── -->
+  <div class="screen-block">
+    <div class="screen-label">02 TEACHING · 教学帧</div>
+    <div class="phone"><div class="screen">
+      <div class="tab-section-bar"><span>人 物 专 访</span><span>NO. 02</span></div>
+      <div class="tab-article">
+        <span class="tab-article-eyebrow">玩 家 方 · 主 角</span>
+        <h3 class="tab-article-title">圆 头 小 学 生<br>泪 洒 街 头</h3>
+        <p class="tab-article-deck">本报讯——一个圆头小学生委屈巴巴跑过来：「5555……我妈弃保了……」</p>
+        <div class="tab-portrait">
+          <img src="../assets/sprites/02_xiaoxuesheng.png" alt="小学生">
+          <div class="tab-portrait-caption">▲ 主 角 · 蘑 菇 头 · 亮 黄 卫 衣 · 橙 双 肩 包</div>
+        </div>
+        <p class="tab-quote">别 喊 停 ！</p>
+        <div class="tab-verdict">
+          <div class="tab-verdict-left ally">✓</div>
+          <div class="tab-verdict-right">
+            <div class="tab-verdict-label">玩 家 方 · 必 须 按</div>
+            <div class="tab-verdict-en">ALLY · MUST TAP IN TIME</div>
+            <div class="tab-verdict-key">辨识：蘑菇头 + 亮黄卫衣 + 橙书包</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ─── CHALLENGE ─── -->
+  <div class="screen-block">
+    <div class="screen-label">03 CHALLENGE · 挑战</div>
+    <div class="phone"><div class="screen">
+      <div class="scene-bg-c"></div>
+      <div class="chal-overlay"></div>
+      <div class="chal-header">
+        <span>事 件 实 录</span>
+        <span>已 识 6 角 色</span>
+      </div>
+      <div class="chal-score-banner">
+        <div class="chal-score-banner-label">本 局 撑 分 / SCORE</div>
+        <div class="chal-score-banner-value">247</div>
+        <span class="chal-combo">×3 连击</span>
+      </div>
+      <div class="chal-buttons-area">
+        <div class="tab-btn alert">
+          <span class="tab-btn-num">№ 01</span>
+          <div class="tab-btn-img"><img src="../assets/sprites/01_dayuye.png"></div>
+          <div class="tab-btn-timer"><div class="tab-btn-timer-fill" style="width:25%"></div></div>
+        </div>
+        <div class="tab-btn">
+          <span class="tab-btn-num">№ 02</span>
+          <div class="tab-btn-img"><img src="../assets/sprites/04_huanggou.png"></div>
+          <div class="tab-btn-timer"><div class="tab-btn-timer-fill" style="width:80%"></div></div>
+        </div>
+        <div class="tab-btn">
+          <span class="tab-btn-num">№ 03</span>
+          <div class="tab-btn-img"><img src="../assets/sprites/08_weizhuang_dayuye.png"></div>
+          <div class="tab-btn-timer"><div class="tab-btn-timer-fill" style="width:55%"></div></div>
+        </div>
+      </div>
+      <div class="chal-foot-tab">天 津 街 边 现 场 直 击</div>
+    </div></div>
+  </div>
+
+  <!-- ─── DEATH ─── -->
+  <div class="screen-block">
+    <div class="screen-label">04 DEATH · 死亡复盘</div>
+    <div class="phone"><div class="screen">
+      <div class="death-paper"></div>
+      <div class="death-extra">号 外<small>EXTRA · 翻 车 实 录</small></div>
+      <div class="death-headline">
+        <h2>没 中 了</h2>
+        <div class="death-stamp-big">没 中 · ✗</div>
+      </div>
+      <div class="death-body">
+        <div class="death-score-row">
+          <span class="lbl">撑 了</span>
+          <b>247</b>
+          <span class="lbl">分</span>
+        </div>
+        <div class="death-record-mini">
+          <img src="../assets/sprites/08_weizhuang_dayuye.png">
+          <div class="death-record-text">
+            <b>伪装版大爷</b><br>
+            按了反派 → 大爷喊「喊慢了！」
+          </div>
+        </div>
+        <div class="death-keyhint">
+          辨识关键：黄帽看似小学生，但脸是大爷的胡渣 + 金牙
+        </div>
+        <div class="death-prize-row">
+          <div class="death-prize-row-head">▼ 差 点 中 的 奖 品 ▼</div>
+          <img src="../assets/sprites/06_items.png">
+          <small>（其实是塑料钥匙 / 巧克力金条 / FUN MONEY 玩具钞）</small>
+        </div>
+      </div>
+      <div class="death-cta-tab">点 击 重 来</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="signature">DIRECTION B · TIANJIN TABLOID · 天津小报</div>
+</body>
+</html>

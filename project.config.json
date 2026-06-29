@@ -1,0 +1,55 @@
+{
+  "description": "别喊停 - 天津小学生主题 Go/No-Go 反应小游戏",
+  "packOptions": {
+    "ignore": [
+      { "value": "tools", "type": "folder" },
+      { "value": "docs", "type": "folder" },
+      { "value": "node_modules", "type": "folder" },
+      { "value": ".secrets", "type": "folder" },
+      { "value": "_temp", "type": "folder" },
+      { "value": "design-explorations", "type": "folder" },
+      { "value": "CONTEXT.md", "type": "file" },
+      { "value": "package.json", "type": "file" },
+      { "value": "package-lock.json", "type": "file" },
+      { "value": "tsconfig.json", "type": "file" },
+      { "value": "README.md", "type": "file" },
+      { "value": ".gitignore", "type": "file" },
+      { "value": ".ts", "type": "suffix" },
+      { "value": ".js.map", "type": "suffix" }
+    ],
+    "include": []
+  },
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": false,
+    "newFeature": true,
+    "useCompilerPlugins": false,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "game",
+  "libVersion": "3.2.0",
+  "appid": "wxf10ef111f98ef624",
+  "projectname": "bie-han-ting",
+  "condition": {},
+  "editorSetting": { "tabIndent": "insertSpaces", "tabSize": 2 },
+  "simulatorPluginLibVersion": {},
+  "isGameTourist": false
+}

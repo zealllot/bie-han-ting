@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>方向 A · 灯泡街招 / Arcade Marquee</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* 街招大红大黄黑配色 */
+  --bg-deep: #1a0808;
+  --bg-brick: #2a0d0d;
+  --primary-red: #d62828;
+  --primary-yellow: #ffc933;
+  --bulb-white: #fff8e1;
+  --bulb-cream: #fdf6c0;
+  --text-light: #fef5d3;
+  --text-dim: #b08855;
+  --text-ink: #1a0808;
+  --accent-green: #2a8c4e;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #0a0303;
+  font-family: "ZCOOL KuaiLe", "PingFang SC", system-ui, sans-serif;
+  color: var(--text-light);
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(255,201,51,0.03) 38px, rgba(255,201,51,0.03) 39px),
+    repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(255,201,51,0.03) 38px, rgba(255,201,51,0.03) 39px);
+  pointer-events: none;
+}
+.review-header {
+  padding: 48px 64px 32px;
+  border-bottom: 4px dashed var(--primary-yellow);
+  background: var(--bg-brick);
+  position: relative;
+}
+.review-header::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px;
+  background: repeating-linear-gradient(90deg, var(--primary-yellow) 0 18px, transparent 18px 30px);
+}
+.label-tag {
+  display: inline-block;
+  padding: 6px 18px;
+  background: var(--primary-yellow);
+  color: var(--text-ink);
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  margin-bottom: 16px;
+}
+h1.title {
+  font-family: "ZCOOL QingKe HuangYou", serif;
+  font-size: 64px; margin: 0;
+  color: var(--primary-yellow);
+  text-shadow:
+    0 2px 0 var(--primary-red),
+    0 4px 0 var(--primary-red),
+    0 6px 12px rgba(0,0,0,0.5);
+  letter-spacing: 0.08em;
+}
+.title-en {
+  font-family: "Press Start 2P", monospace;
+  font-size: 14px; color: var(--bulb-cream);
+  letter-spacing: 0.25em;
+  margin-top: 8px;
+}
+.philosophy {
+  max-width: 720px; margin-top: 24px;
+  font-size: 17px; line-height: 1.7; color: var(--bulb-white);
+}
+.palette {
+  display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap;
+}
+.swatch {
+  width: 88px; height: 60px; border-radius: 4px;
+  display: flex; align-items: end; padding: 4px 6px;
+  font-family: "Press Start 2P", monospace; font-size: 8px;
+  color: rgba(0,0,0,0.7);
+}
+
+/* 街招主舞台 */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 56px;
+  padding: 64px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.screen-block {
+  display: flex; flex-direction: column; align-items: center;
+}
+.screen-label {
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px; color: var(--primary-yellow);
+  letter-spacing: 0.2em;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+/* 灯泡边框 */
+.phone {
+  width: 375px;
+  aspect-ratio: 375 / 812;
+  background: var(--bg-deep);
+  border: 6px solid var(--primary-yellow);
+  position: relative;
+  box-shadow:
+    inset 0 0 0 3px var(--primary-red),
+    0 0 0 12px var(--bg-deep),
+    0 0 60px rgba(255,201,51,0.25);
+  overflow: hidden;
+  border-radius: 28px;
+}
+/* 灯泡装饰 - 围着 phone 一圈灯 */
+.phone::before, .phone::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 100;
+}
+.phone::before {
+  /* 顶部 marquee 灯泡 */
+  top: -20px; left: 30px; right: 30px; height: 8px;
+  background-image: radial-gradient(circle, var(--bulb-cream) 0 4px, transparent 4px);
+  background-size: 22px 8px;
+  background-position: center;
+  filter: drop-shadow(0 0 4px var(--primary-yellow));
+}
+.phone::after {
+  bottom: -20px; left: 30px; right: 30px; height: 8px;
+  background-image: radial-gradient(circle, var(--bulb-cream) 0 4px, transparent 4px);
+  background-size: 22px 8px;
+  background-position: center;
+  filter: drop-shadow(0 0 4px var(--primary-yellow));
+}
+
+/* ─── Splash 屏 ─── */
+.screen { width: 100%; height: 100%; position: relative; overflow: hidden; }
+
+.scene-bg {
+  position: absolute; inset: 0;
+  background: url('../assets/sprites/05_scene_wheel.png') center/cover;
+  filter: brightness(0.5);
+}
+.scene-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(26,8,8,0.7) 0%, rgba(26,8,8,0.3) 50%, rgba(26,8,8,0.85) 100%);
+}
+
+.splash-content {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 32px 24px;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+.splash-marquee {
+  width: 100%; padding: 14px 8px;
+  background: var(--primary-red);
+  border-top: 3px solid var(--primary-yellow);
+  border-bottom: 3px solid var(--primary-yellow);
+  position: relative;
+  font-family: "ZCOOL QingKe HuangYou", sans-serif;
+  font-size: 12px; letter-spacing: 0.3em;
+  color: var(--primary-yellow);
+  margin-top: 8px;
+}
+.splash-marquee::before, .splash-marquee::after {
+  content: ''; position: absolute; left: 8px; right: 8px;
+  height: 4px;
+  background-image: radial-gradient(circle, var(--primary-yellow) 0 2px, transparent 2px);
+  background-size: 10px 4px;
+}
+.splash-marquee::before { top: 2px; }
+.splash-marquee::after { bottom: 2px; }
+
+.splash-title {
+  font-family: "ZCOOL QingKe HuangYou", serif;
+  font-size: 76px;
+  color: var(--primary-yellow);
+  text-shadow:
+    -2px 0 0 var(--text-ink), 2px 0 0 var(--text-ink),
+    0 -2px 0 var(--text-ink), 0 2px 0 var(--text-ink),
+    0 4px 0 var(--primary-red),
+    0 8px 0 var(--primary-red),
+    0 12px 20px rgba(0,0,0,0.7);
+  letter-spacing: 0.05em;
+  line-height: 0.9;
+  margin: 24px 0 4px;
+}
+.splash-sub {
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px; color: var(--bulb-cream);
+  letter-spacing: 0.25em;
+}
+
+.splash-rule {
+  margin-top: 12px;
+  padding: 16px 12px;
+  background: rgba(255,201,51,0.08);
+  border: 2px dashed var(--primary-yellow);
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.splash-rule .accept { color: #6cd97e; font-family: "ZCOOL QingKe HuangYou"; }
+.splash-rule .reject { color: #ff6b6b; font-family: "ZCOOL QingKe HuangYou"; }
+
+.splash-hi {
+  margin-top: auto; padding: 8px 14px;
+  background: var(--bg-deep);
+  border: 2px solid var(--primary-yellow);
+  color: var(--primary-yellow);
+  font-family: "ZCOOL KuaiLe";
+  font-size: 16px;
+}
+.splash-hi small {
+  display: block; font-family: "Press Start 2P"; font-size: 7px;
+  color: var(--text-dim); margin-top: 4px;
+}
+
+.splash-cta {
+  padding: 14px 32px;
+  background: var(--primary-yellow);
+  color: var(--text-ink);
+  font-family: "ZCOOL QingKe HuangYou";
+  font-size: 22px;
+  border: 3px solid var(--text-ink);
+  margin-bottom: 24px;
+  box-shadow: 0 4px 0 var(--primary-red), 0 8px 16px rgba(0,0,0,0.4);
+  position: relative;
+}
+.splash-cta::before {
+  content: '►'; margin-right: 8px; color: var(--primary-red);
+}
+
+/* ─── Teaching 屏 ─── */
+.teaching-content {
+  position: absolute; inset: 0;
+  padding: 24px 20px;
+  display: flex; flex-direction: column;
+}
+
+.teach-stamp {
+  align-self: flex-start;
+  padding: 6px 16px;
+  background: var(--primary-red);
+  color: var(--primary-yellow);
+  font-family: "Press Start 2P";
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  transform: rotate(-3deg);
+  box-shadow: 0 3px 0 var(--text-ink);
+}
+
+.teach-story {
+  margin-top: 18px; padding: 12px 14px;
+  background: rgba(254,245,211,0.92);
+  color: var(--text-ink);
+  font-family: "ZCOOL KuaiLe";
+  font-size: 15px; line-height: 1.55;
+  position: relative;
+  border-left: 4px solid var(--primary-red);
+}
+.teach-story::before {
+  content: '剧情'; position: absolute; top: -10px; right: 12px;
+  background: var(--primary-red); color: var(--primary-yellow);
+  padding: 2px 8px; font-family: "Press Start 2P"; font-size: 8px;
+  letter-spacing: 0.15em;
+}
+
+.teach-sprite-card {
+  flex: 1; min-height: 200px;
+  margin: 20px 8px;
+  background: linear-gradient(180deg, #f4d34a 0%, var(--primary-yellow) 100%);
+  border: 3px solid var(--text-ink);
+  box-shadow: 0 6px 0 var(--primary-red);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.teach-sprite-card::before, .teach-sprite-card::after {
+  content: ''; position: absolute; top: 8px; height: 12px;
+  background-image: radial-gradient(circle, var(--bulb-cream) 0 4px, transparent 4px);
+  background-size: 16px 12px;
+}
+.teach-sprite-card::before { left: 8px; right: 50%; }
+.teach-sprite-card::after { right: 8px; left: 50%; }
+.teach-sprite {
+  max-width: 70%; max-height: 80%;
+  image-rendering: pixelated;
+}
+
+.teach-name {
+  text-align: center;
+  font-family: "ZCOOL QingKe HuangYou";
+  font-size: 38px;
+  margin: 4px 0;
+  color: var(--bulb-cream);
+  text-shadow: 0 3px 0 var(--text-ink);
+  letter-spacing: 0.08em;
+}
+.teach-line {
+  text-align: center; font-size: 14px; color: var(--primary-yellow);
+  margin-bottom: 12px;
+  font-family: "ZCOOL KuaiLe";
+}
+
+.teach-judge {
+  padding: 12px;
+  background: var(--primary-red);
+  border: 3px dashed var(--primary-yellow);
+  text-align: center;
+}
+.teach-judge.ally { background: var(--accent-green); }
+.teach-judge-label {
+  font-family: "ZCOOL QingKe HuangYou"; font-size: 28px;
+  color: var(--primary-yellow);
+  text-shadow: 0 2px 0 var(--text-ink);
+  letter-spacing: 0.05em;
+}
+.teach-judge-en {
+  font-family: "Press Start 2P"; font-size: 8px;
+  color: var(--bulb-cream); margin-top: 4px;
+  letter-spacing: 0.2em;
+}
+
+/* ─── Challenge 屏 ─── */
+.chal-content {
+  position: absolute; inset: 0;
+  padding: 16px;
+}
+
+.chal-hud {
+  position: absolute; top: 16px; left: 0; right: 0;
+  display: flex; justify-content: space-between;
+  padding: 0 20px;
+  z-index: 5;
+}
+.chal-score {
+  font-family: "ZCOOL QingKe HuangYou";
+  font-size: 56px;
+  color: var(--primary-yellow);
+  text-shadow:
+    0 0 0 var(--primary-red),
+    0 4px 0 var(--primary-red),
+    0 8px 20px rgba(0,0,0,0.5);
+  line-height: 1;
+}
+.chal-score small {
+  display: block; font-family: "Press Start 2P"; font-size: 8px;
+  color: var(--bulb-cream); margin-top: 4px;
+  letter-spacing: 0.2em;
+}
+.chal-warn {
+  background: var(--primary-red);
+  padding: 6px 12px;
+  font-family: "ZCOOL KuaiLe"; font-size: 12px;
+  border: 2px solid var(--primary-yellow);
+  align-self: flex-start;
+}
+
+.chal-buttons {
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-content: center;
+  padding: 100px 18px 80px;
+}
+
+.btn-card {
+  background: var(--bg-deep);
+  border: 3px solid var(--primary-yellow);
+  padding: 12px;
+  position: relative;
+  box-shadow: 0 4px 0 var(--primary-red);
+  display: flex; flex-direction: column; align-items: center;
+}
+.btn-card::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 50% 50%, transparent 40%, rgba(255,201,51,0.06));
+}
+.btn-card img {
+  width: 80%; max-height: 100px;
+  image-rendering: pixelated;
+  margin: 8px 0;
+}
+.btn-timer {
+  width: 100%; height: 6px;
+  background: rgba(255,201,51,0.15);
+  border: 1px solid var(--primary-yellow);
+  position: relative;
+}
+.btn-timer-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--primary-yellow);
+}
+.btn-card.alert .btn-timer-fill { background: var(--primary-red); }
+.btn-card.alert {
+  animation: btnPulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes btnPulse {
+  from { box-shadow: 0 4px 0 var(--primary-red); }
+  to { box-shadow: 0 4px 0 var(--primary-red), 0 0 24px var(--primary-red); }
+}
+
+/* Hint dots下面 */
+.chal-foot {
+  position: absolute; bottom: 14px; left: 0; right: 0;
+  text-align: center;
+  font-family: "Press Start 2P"; font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+}
+
+/* ─── Death 屏 ─── */
+.death-content {
+  position: absolute; inset: 0;
+  padding: 24px 18px;
+  display: flex; flex-direction: column;
+}
+.death-tape {
+  position: absolute; top: 80px; left: -30px; right: -30px;
+  background: var(--primary-red);
+  color: var(--primary-yellow);
+  font-family: "ZCOOL QingKe HuangYou";
+  font-size: 36px;
+  text-align: center;
+  padding: 8px;
+  border-top: 3px solid var(--primary-yellow);
+  border-bottom: 3px solid var(--primary-yellow);
+  transform: rotate(-4deg);
+  letter-spacing: 0.15em;
+  box-shadow: 0 8px 0 rgba(0,0,0,0.4);
+}
+.death-tape::before {
+  content: '✖'; margin-right: 12px;
+}
+.death-score {
+  text-align: center; margin-top: 160px;
+  font-family: "ZCOOL QingKe HuangYou"; font-size: 22px;
+  color: var(--primary-yellow);
+}
+.death-score b {
+  font-size: 48px; display: block; line-height: 1;
+  color: var(--bulb-cream);
+  text-shadow: 0 3px 0 var(--text-ink);
+}
+
+.death-receipt {
+  background: var(--bulb-cream);
+  color: var(--text-ink);
+  padding: 16px 14px;
+  margin: 20px 0;
+  position: relative;
+  font-family: "ZCOOL KuaiLe";
+}
+.death-receipt::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -1px;
+  height: 8px;
+  background-image: radial-gradient(circle at 50% 0, var(--bulb-cream) 6px, transparent 6px);
+  background-size: 14px 8px;
+  background-color: var(--bg-deep);
+  transform: translateY(-100%);
+}
+.death-receipt::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 8px;
+  background-image: radial-gradient(circle at 50% 100%, var(--bulb-cream) 6px, transparent 6px);
+  background-size: 14px 8px;
+  background-color: var(--bg-deep);
+  transform: translateY(100%);
+}
+.death-receipt-head {
+  text-align: center;
+  font-family: "Press Start 2P"; font-size: 9px;
+  border-bottom: 1px dashed var(--text-ink);
+  padding-bottom: 6px; margin-bottom: 8px;
+  letter-spacing: 0.2em;
+}
+.death-receipt-row {
+  display: flex; align-items: center; gap: 10px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.death-receipt-row img {
+  width: 36px; height: 36px;
+  image-rendering: pixelated;
+}
+.death-receipt-row .who { font-size: 16px; font-weight: bold; }
+.death-receipt-row .why { color: var(--primary-red); font-size: 11px; }
+
+.death-prize {
+  background: rgba(255,201,51,0.08);
+  border: 2px dashed var(--primary-yellow);
+  padding: 8px;
+  text-align: center;
+}
+.death-prize-label {
+  font-family: "Press Start 2P"; font-size: 8px;
+  color: var(--primary-yellow); letter-spacing: 0.2em;
+  margin-bottom: 4px;
+}
+.death-prize img {
+  width: 100%; image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(255,201,51,0.3));
+}
+.death-prize small {
+  display: block; font-family: "ZCOOL KuaiLe"; font-size: 11px;
+  color: var(--bulb-cream); margin-top: 4px;
+}
+
+.death-cta {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--primary-yellow);
+  color: var(--text-ink);
+  text-align: center;
+  font-family: "ZCOOL QingKe HuangYou";
+  font-size: 18px;
+  border: 3px solid var(--text-ink);
+  box-shadow: 0 4px 0 var(--primary-red);
+}
+
+/* sprite background filter - make white more vivid */
+.sprite-img {
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+}
+
+.signature {
+  text-align: center;
+  padding: 32px;
+  font-family: "Press Start 2P";
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+}
+</style>
+</head>
+<body>
+
+<header class="review-header">
+  <span class="label-tag">DIRECTION A · 1/3</span>
+  <h1 class="title">灯泡街招</h1>
+  <p class="title-en">ARCADE MARQUEE × 港台街招</p>
+  <p class="philosophy">
+    80 年代街机厅大门口那种灯泡边框 + 油墨印刷的霓虹海报 + 街边摊位手写灯牌的<b>市井喧闹感</b>。
+    把"幸运大转盘骗局"放进一个**正在大声招揽顾客的摊位**——大红大黄高对比、灯泡描点的边框、印刷错位的字、章戳级的"反派/玩家方"标签。
+    与天津方言街边骗局的题材最直接咬合。
+  </p>
+  <div class="palette">
+    <div class="swatch" style="background:#d62828">#d62828</div>
+    <div class="swatch" style="background:#ffc933;color:#000">#ffc933</div>
+    <div class="swatch" style="background:#1a0808;color:#fef5d3">#1a0808</div>
+    <div class="swatch" style="background:#fdf6c0;color:#000">#fdf6c0</div>
+    <div class="swatch" style="background:#2a8c4e">#2a8c4e</div>
+  </div>
+</header>
+
+<div class="gallery">
+  <!-- ─── SPLASH ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 01 SPLASH · 启动屏</div>
+    <div class="phone"><div class="screen">
+      <div class="scene-bg"></div>
+      <div class="scene-overlay"></div>
+      <div class="splash-content">
+        <div class="splash-marquee">★ 幸 运 大 转 盘 ★ 50 一 把</div>
+        <div>
+          <h2 class="splash-title">别<br>喊<br>停</h2>
+          <div class="splash-sub">B I E · H A N · T I N G</div>
+        </div>
+        <div class="splash-rule">
+          <span class="accept">玩家方</span> 要按 · <span class="reject">反派</span> 别按<br>
+          <small style="font-family:'Press Start 2P';font-size:8px;color:var(--text-dim);letter-spacing:0.2em;">按错或漏按 → 没中</small>
+        </div>
+        <div class="splash-hi">
+          最高撑分 · <b style="color:#ff8c42">487</b>
+          <small>HIGH SCORE</small>
+        </div>
+        <div class="splash-cta">点 击 开 始</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ─── TEACHING ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 02 TEACHING · 教学帧</div>
+    <div class="phone"><div class="screen">
+      <div class="scene-bg"></div>
+      <div class="scene-overlay"></div>
+      <div class="teaching-content">
+        <div class="teach-stamp">★ 认 识 角 色 ★</div>
+        <div class="teach-story">
+          一个圆头小学生委屈巴巴跑过来：「5555……我妈弃保了……」
+        </div>
+        <div class="teach-sprite-card">
+          <img src="../assets/sprites/02_xiaoxuesheng.png" class="teach-sprite" alt="小学生">
+        </div>
+        <h3 class="teach-name">小 学 生</h3>
+        <p class="teach-line">"别喊停！"</p>
+        <div class="teach-judge ally">
+          <div class="teach-judge-label">✓ 玩 家 方 · 必 须 按</div>
+          <div class="teach-judge-en">A L L Y · T A P</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ─── CHALLENGE ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 03 CHALLENGE · 挑战</div>
+    <div class="phone"><div class="screen">
+      <div class="scene-bg"></div>
+      <div class="scene-overlay"></div>
+      <div class="chal-content">
+        <div class="chal-hud">
+          <div class="chal-score">247<small>撑分 / SCORE</small></div>
+          <div class="chal-warn">×3 连击</div>
+        </div>
+        <div class="chal-buttons">
+          <div class="btn-card alert">
+            <img src="../assets/sprites/01_dayuye.png" alt="大爷">
+            <div class="btn-timer"><div class="btn-timer-fill" style="width:25%"></div></div>
+          </div>
+          <div class="btn-card">
+            <img src="../assets/sprites/04_huanggou.png" alt="黄狗">
+            <div class="btn-timer"><div class="btn-timer-fill" style="width:80%"></div></div>
+          </div>
+          <div class="btn-card">
+            <img src="../assets/sprites/08_weizhuang_dayuye.png" alt="伪装大爷">
+            <div class="btn-timer"><div class="btn-timer-fill" style="width:55%"></div></div>
+          </div>
+        </div>
+        <div class="chal-foot">★ 已 识 6 角 色 ★</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ─── DEATH ─── -->
+  <div class="screen-block">
+    <div class="screen-label">▸ 04 DEATH · 死亡复盘</div>
+    <div class="phone"><div class="screen">
+      <div class="scene-bg"></div>
+      <div class="scene-overlay" style="background:rgba(70,8,8,0.6)"></div>
+      <div class="death-content">
+        <div class="death-tape">没 中 了 大 哥</div>
+        <div class="death-score">撑了 <b>247</b> 分</div>
+        <div class="death-receipt">
+          <div class="death-receipt-head">★ 翻 车 现 场 笔 录 ★</div>
+          <div class="death-receipt-row">
+            <img src="../assets/sprites/08_weizhuang_dayuye.png">
+            <div>
+              <div class="who">伪装版大爷</div>
+              <div class="why">按了反派 → 大爷喊「喊慢了！」</div>
+            </div>
+          </div>
+          <div class="death-receipt-row" style="font-size:11px;color:#666;border-top:1px dashed var(--text-ink);padding-top:8px">
+            辨识关键：黄帽看似小学生，但脸是大爷的胡渣+金牙
+          </div>
+        </div>
+        <div class="death-prize">
+          <div class="death-prize-label">▼ 差 点 中 的 奖 品 ▼</div>
+          <img src="../assets/sprites/06_items.png">
+          <small>（其实是塑料钥匙 + 巧克力金条 + FUN MONEY 玩具钞）</small>
+        </div>
+        <div class="death-cta">点 击 重 来</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="signature">DIRECTION A · ARCADE MARQUEE · 灯泡街招</div>
+</body>
+</html>

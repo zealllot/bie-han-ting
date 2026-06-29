@@ -1,0 +1,31 @@
+# Secrets — never commit
+.secrets/*
+!.secrets/README.md
+
+# 个人 IDE / 私有配置
+project.private.config.json
+
+# 临时预览产物
+_temp/
+
+# Node.js
+node_modules/
+package-lock.json
+
+# TypeScript 编译产物（IDE 读 .js，但源在 .ts；commit 时只 commit .ts）
+game.js
+game.js.map
+src/**/*.js
+src/**/*.js.map
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor
+.vscode/
+.idea/
+*.swp

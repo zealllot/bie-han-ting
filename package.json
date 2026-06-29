@@ -1,0 +1,19 @@
+{
+  "name": "bie-han-ting",
+  "version": "0.1.0",
+  "description": "别喊停 - WeChat mini-game",
+  "private": true,
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "clean": "find . -name '*.js' -not -path './node_modules/*' -not -path './tools/*' -delete && find . -name '*.js.map' -not -path './node_modules/*' -delete"
+  },
+  "devDependencies": {
+    "@types/wechat-miniprogram": "^3.4.7",
+    "minigame-api-typings": "^3.4.7",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "miniprogram-automator": "^0.12.1"
+  }
+}
